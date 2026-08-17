@@ -76,6 +76,9 @@ After adding or changing an **environment variable**, trigger a redeploy (Netlif
 
 ## 🧑‍💻 Run it locally (optional)
 
+You need **Node 18+** (Node 20 or 22 recommended). Nothing else — the Netlify CLI
+comes down with `npm install`, so there is no global install step.
+
 ```bash
 npm install
 npm run dev      # netlify dev → http://localhost:8888
@@ -83,11 +86,32 @@ npm test         # unit tests
 npm run build    # type-check + production build
 ```
 
-Create a `.env` file for local secrets (gitignored):
+Open **http://localhost:8888** — that's the one to use, because it serves the
+frontend *and* the Netlify Functions the app calls. (`npm run vite` starts the
+frontend alone on port 5219, which is handy for pure UI work, but every backend
+call 404s there.)
+
+Local storage uses Netlify Blobs' local sandbox, so projects, calls, transcripts
+and prompts persist under `.netlify/` on your machine — separate from your
+deployed site's data, and safe to delete if you want a clean slate.
+
+Create a `.env` file for local secrets (gitignored) — all optional, and you can
+paste the same keys into the in-app **⚙ API keys** panel instead:
 
 ```
-DEEPGRAM_API_KEY=your_key_here
+DEEPGRAM_API_KEY=your_key_here   # Transcription tool
+GEMINI_API_KEY=your_key_here     # Prompt Helper tool
+SITE_PASSWORD=                   # locks the app behind a password screen
+RETELL_API_KEY=                  # webhook signature verification
 ```
+
+Copy `.env.example` to `.env` to get started. With none of them set, the app
+still runs — Testing and Projects work, and the other cards tell you which key
+they need.
+
+To receive real Retell webhooks on your laptop, the local URL has to be
+reachable from the internet — run `npx netlify dev --live` (or point a tunnel
+such as ngrok at port 8888) and paste that public URL into your Retell agent.
 
 ## 🛠 How it works
 
